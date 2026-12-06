@@ -13,7 +13,9 @@ static volatile unsigned char wm_sb[8];
 
 // virtual register
 volatile unsigned char twi_reg[256];
-static volatile unsigned int twi_reg_addr;
+// The Wii extension exposes a 256-byte register window. The address must
+// wrap from 0xFF to 0x00, rather than indexing outside twi_reg.
+static volatile unsigned char twi_reg_addr;
 
 static volatile unsigned char twi_first_addr_flag; // set address flag
 static volatile unsigned char twi_rw_len; // length of most recent operation
