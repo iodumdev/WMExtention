@@ -281,6 +281,14 @@ ISR(TWI_vect)
 			// ack future responses
 			twi_clear_int(1);
 			break;
+		case TW_BUS_ERROR: // illegal START or STOP condition
+			// Drop the incomplete transaction and return to unaddressed
+			// slave mode (TWSTO is the recovery command in slave mode).
+			twi_first_addr_flag = 0;
+			twi_rw_len = 0;
+			twi_reg_addr = 0;
+			TWCR = _BV(TWINT) | _BV(TWSTO) | _BV(TWEN) | _BV(TWIE) | _BV(TWEA);
+			break;
 		default:
 			twi_clear_int(0);
 			break;
