@@ -201,7 +201,11 @@ void wm_init(unsigned char * id, unsigned char * cal_data, void (*function)(void
 void wm_newaction(unsigned char *d)
 {
     // load button data from user application
-    memcpy((void*)twi_reg, d, 8);
+    for (unsigned char i = 0; i < 8; ++i)
+    {
+        // twi_reg is shared with the TWI ISR; keep volatile semantics.
+        twi_reg[i] = d[i];
+    }
 }
 
 ISR(TWI_vect)
