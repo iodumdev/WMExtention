@@ -13,7 +13,9 @@ static volatile unsigned char wm_sb[8];
 
 // virtual register
 volatile unsigned char twi_reg[256];
-static volatile unsigned int twi_reg_addr;
+// The Wii extension exposes a 256-byte register window. The address must
+// wrap from 0xFF to 0x00, rather than indexing outside twi_reg.
+static volatile unsigned char twi_reg_addr;
 
 static volatile unsigned char twi_first_addr_flag; // set address flag
 static volatile unsigned char twi_rw_len; // length of most recent operation
@@ -175,7 +177,8 @@ void wm_init(unsigned char * id, unsigned char * cal_data, void (*function)(void
 	}
 
 	// set calibration data
-	for(unsigned int i = 0, j = 0x20; i < 6; i++, j++)
+	// The supplied Classic Controller calibration block is 32 bytes (0x20-0x3F).
+	for(unsigned int i = 0, j = 0x20; i < 32; i++, j++)
 	{
 		twi_reg[j] = cal_data[i];
 	}
@@ -199,7 +202,11 @@ void wm_init(unsigned char * id, unsigned char * cal_data, void (*function)(void
 void wm_newaction(unsigned char *d)
 {
     // load button data from user application
-    memcpy((void*)twi_reg, d, 8);
+    for (unsigned char i = 0; i < 8; ++i)
+    {
+        // twi_reg is shared with the TWI ISR; keep volatile semantics.
+        twi_reg[i] = d[i];
+    }
 }
 
 ISR(TWI_vect)
@@ -278,6 +285,14 @@ ISR(TWI_vect)
 		case TW_ST_LAST_DATA: // received ack, but we are done already!
 			// ack future responses
 			twi_clear_int(1);
+			break;
+		case TW_BUS_ERROR: // illegal START or STOP condition
+			// Drop the incomplete transaction and return to unaddressed
+			// slave mode (TWSTO is the recovery command in slave mode).
+			twi_first_addr_flag = 0;
+			twi_rw_len = 0;
+			twi_reg_addr = 0;
+			TWCR = _BV(TWINT) | _BV(TWSTO) | _BV(TWEN) | _BV(TWIE) | _BV(TWEA);
 			break;
 		default:
 			twi_clear_int(0);
