@@ -23,6 +23,10 @@ void setup()
 
 void loop()
 {
+    // Release all four D-pad buttons before sampling the pins again.
+    controller_report[4] = 0xFF;
+    controller_report[5] = 0xFF;
+
     if (!digitalRead(BTN_UP)) controller_report[5] &= B11111110;
     if (!digitalRead(BTN_DOWN)) controller_report[4] &= B10111111;
     if (!digitalRead(BTN_LEFT)) controller_report[5] &= B11111101;

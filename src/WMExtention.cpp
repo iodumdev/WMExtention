@@ -38,3 +38,6 @@ unsigned char WMExtention::getReg(unsigned char addr)
 {
     return twi_reg[addr];
 }
+
+// Default instance for Arduino sketches and MDCC firmware.
+WMExtention WME;

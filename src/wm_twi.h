@@ -1,4 +1,5 @@
 #ifndef wm_twi_h
+#define wm_twi_h
 
 #include <string.h>
 #include <avr/io.h>
@@ -23,5 +24,4 @@ void wm_init(unsigned char *, unsigned char *, void (*)(void));
 // set button data
 void wm_newaction(unsigned char *);
 
-#define wm_twi_h
 #endif
