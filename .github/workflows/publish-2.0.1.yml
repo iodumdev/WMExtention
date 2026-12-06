@@ -1,0 +1,49 @@
+# One-time publication of the already reviewed WMExtention 2.0.1 release.
+# The release tag deliberately points to the merged PR commit rather than to
+# this bootstrap workflow commit.
+name: Publish WMExtention 2.0.1
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-2.0.1.yml
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish 2.0.1 if it does not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/notes.md <<'NOTES'
+          Maintenance release for the Arduino/AVR WMExtention library.
+
+          Changes:
+          - Define the default global WME instance used by Arduino sketches and MDCC.
+          - Fix the D-pad example so released buttons are reported as released.
+          - Correct the wm_twi.h include guard.
+          - Update library metadata to version 2.0.1 and document the API, pin mapping and limitations.
+          - Add an Arduino Uno compile check using GitHub Actions.
+
+          Verification: the Arduino Uno build check passed. Operation with physical
+          Wii Remote / MDCC hardware has not been revalidated for this release.
+
+          Licensing of the adapted upstream code still requires review.
+          NOTES
+          if gh release view 2.0.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release 2.0.1 already exists; no changes made."
+          else
+            gh release create 2.0.1 \
+              --repo "$GITHUB_REPOSITORY" \
+              --target 3611d2e5c8377ace5a1c571e9d19cb15fd08e6cd \
+              --title "WMExtention 2.0.1" \
+              --notes-file /tmp/notes.md
+          fi
