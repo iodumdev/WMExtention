@@ -177,7 +177,8 @@ void wm_init(unsigned char * id, unsigned char * cal_data, void (*function)(void
 	}
 
 	// set calibration data
-	for(unsigned int i = 0, j = 0x20; i < 6; i++, j++)
+	// The supplied Classic Controller calibration block is 32 bytes (0x20-0x3F).
+	for(unsigned int i = 0, j = 0x20; i < 32; i++, j++)
 	{
 		twi_reg[j] = cal_data[i];
 	}

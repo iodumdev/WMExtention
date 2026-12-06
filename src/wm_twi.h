@@ -18,6 +18,7 @@
 
 extern volatile unsigned char twi_reg[256];
 
+// id must point to 6 bytes, cal_data to 32 bytes (registers 0x20-0x3F).
 // initialize wiimote interface with id, starting data, and calibration data
 void wm_init(unsigned char *, unsigned char *, void (*)(void));
 
